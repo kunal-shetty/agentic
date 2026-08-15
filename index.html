@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studily — Your Academic Life, Automated.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg: '#0a0a0f',
+          card: '#12121a',
+          muted: '#1c1c2e',
+          border: '#2a2a3a',
+          fg: '#e0e0e0',
+          muted_fg: '#6b7280',
+          accent: '#00ff88',
+          magenta: '#ff00ff',
+          cyan: '#00d4ff',
+          danger: '#ff3366',
+        },
+        fontFamily: {
+          orbitron: ['Orbitron', 'monospace'],
+          mono: ['JetBrains Mono', 'monospace'],
+          tech: ['Share Tech Mono', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: #0a0a0f;
+    color: #e0e0e0;
+    font-family: 'JetBrains Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* Scanlines overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.18) 2px,
+      rgba(0,0,0,0.18) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Grid background */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(0,255,136,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.035) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  /* Chamfer utility */
+  .chamfer {
+    clip-path: polygon(
+      0 12px, 12px 0,
+      calc(100% - 12px) 0, 100% 12px,
+      100% calc(100% - 12px), calc(100% - 12px) 100%,
+      12px 100%, 0 calc(100% - 12px)
+    );
+  }
+  .chamfer-sm {
+    clip-path: polygon(
+      0 7px, 7px 0,
+      calc(100% - 7px) 0, 100% 7px,
+      100% calc(100% - 7px), calc(100% - 7px) 100%,
+      7px 100%, 0 calc(100% - 7px)
+    );
+  }
+
+  /* Neon glows */
+  .neon-text {
+    color: #00ff88;
+    text-shadow: 0 0 10px rgba(0,255,136,0.6), 0 0 20px rgba(0,255,136,0.3);
+  }
+  .neon-text-cyan {
+    color: #00d4ff;
+    text-shadow: 0 0 10px rgba(0,212,255,0.6), 0 0 20px rgba(0,212,255,0.3);
+  }
+  .neon-text-magenta {
+    color: #ff00ff;
+    text-shadow: 0 0 10px rgba(255,0,255,0.6), 0 0 20px rgba(255,0,255,0.3);
+  }
+  .neon-border {
+    border: 1px solid #00ff88;
+    box-shadow: 0 0 5px #00ff88, 0 0 10px rgba(0,255,136,0.3);
+  }
+  .neon-border-cyan {
+    border: 1px solid #00d4ff;
+    box-shadow: 0 0 5px #00d4ff, 0 0 10px rgba(0,212,255,0.3);
+  }
+  .neon-border-magenta {
+    border: 1px solid #ff00ff;
+    box-shadow: 0 0 5px #ff00ff, 0 0 10px rgba(255,0,255,0.3);
+  }
+  .neon-glow-lg {
+    box-shadow: 0 0 10px #00ff88, 0 0 20px rgba(0,255,136,0.5), 0 0 40px rgba(0,255,136,0.2);
+  }
+
+  /* Glitch animation on hero headline */
+  @keyframes glitch {
+    0%, 90%, 100% { transform: translate(0); clip-path: none; }
+    91% { transform: translate(-2px, 1px); }
+    92% { transform: translate(2px, -1px); clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%); }
+    93% { transform: translate(-1px, 2px); clip-path: none; }
+    94% { transform: translate(1px, -2px); }
+    95% { transform: translate(0); }
+  }
+  @keyframes glitch-before {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    91% { transform: translate(-3px, 0); opacity: 1; }
+    93% { transform: translate(3px, 0); opacity: 1; }
+    95% { opacity: 0; }
+  }
+  @keyframes glitch-after {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    91% { transform: translate(3px, 0); opacity: 1; }
+    93% { transform: translate(-3px, 0); opacity: 1; }
+    95% { opacity: 0; }
+  }
+
+  .cyber-glitch {
+    position: relative;
+    animation: glitch 6s infinite;
+  }
+  .cyber-glitch::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 0; top: 0;
+    color: #ff00ff;
+    animation: glitch-before 6s infinite;
+    opacity: 0;
+  }
+  .cyber-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0; top: 0;
+    color: #00d4ff;
+    animation: glitch-after 6s infinite;
+    opacity: 0;
+  }
+
+  /* Blink cursor */
+  @keyframes blink { 50% { opacity: 0; } }
+  .cursor::after {
+    content: '█';
+    animation: blink 1s step-end infinite;
+    color: #00ff88;
+  }
+
+  /* Pulse glow */
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 5px #00ff88, 0 0 10px rgba(0,255,136,0.3); }
+    50% { box-shadow: 0 0 15px #00ff88, 0 0 30px rgba(0,255,136,0.5), 0 0 60px rgba(0,255,136,0.2); }
+  }
+  .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+
+  /* Float animation */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  .float { animation: float 4s ease-in-out infinite; }
+
+  /* Typewriter */
+  @keyframes type {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  /* Card hover */
+  .card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-hover:hover {
+    transform: translateY(-3px);
+    border-color: #00ff88 !important;
+    box-shadow: 0 0 10px #00ff88, 0 0 20px rgba(0,255,136,0.3);
+  }
+
+  /* Gradient text */
+  .grad-text {
+    background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Corner accents for holographic cards */
+  .corner-tl::before, .corner-br::after {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+  }
+  .corner-tl::before {
+    top: 0; left: 0;
+    border-top: 2px solid #00ff88;
+    border-left: 2px solid #00ff88;
+  }
+  .corner-br::after {
+    bottom: 0; right: 0;
+    border-bottom: 2px solid #00ff88;
+    border-right: 2px solid #00ff88;
+  }
+
+  /* Progress bar animation */
+  @keyframes fill-bar { from { width: 0; } }
+  .fill-anim { animation: fill-anim 2s ease-out forwards; }
+
+  /* Fade in up */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeInUp 0.7s ease forwards; }
+  .delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .delay-2 { animation-delay: 0.2s; opacity: 0; }
+  .delay-3 { animation-delay: 0.3s; opacity: 0; }
+  .delay-4 { animation-delay: 0.4s; opacity: 0; }
+  .delay-5 { animation-delay: 0.5s; opacity: 0; }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .revealed { opacity: 1; transform: translateY(0); }
+
+  /* Terminal blinking line */
+  @keyframes terminal-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Gradient bg radial */
+  .radial-glow-green {
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,255,136,0.08) 0%, transparent 70%);
+  }
+  .radial-glow-cyan {
+    background: radial-gradient(ellipse at 0% 50%, rgba(0,212,255,0.07) 0%, transparent 60%);
+  }
+  .radial-glow-magenta {
+    background: radial-gradient(ellipse at 100% 50%, rgba(255,0,255,0.06) 0%, transparent 60%);
+  }
+
+  /* Nav blur */
+  .nav-blur {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.8);
+    border-bottom: 1px solid rgba(42,42,58,0.8);
+  }
+
+  /* Btn primary */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #00ff88;
+    color: #0a0a0f;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 12px 28px;
+    font-size: 13px;
+    transition: all 0.2s;
+    clip-path: polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px));
+  }
+  .btn-primary:hover {
+    background: #00ff88;
+    box-shadow: 0 0 15px #00ff88, 0 0 30px rgba(0,255,136,0.4);
+    filter: brightness(1.1);
+  }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: #00ff88;
+    border: 1px solid #00ff88;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 11px 28px;
+    font-size: 13px;
+    transition: all 0.2s;
+    clip-path: polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px));
+  }
+  .btn-outline:hover {
+    background: rgba(0,255,136,0.1);
+    box-shadow: 0 0 10px rgba(0,255,136,0.3);
+  }
+  .btn-cyan {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: #00d4ff;
+    border: 1px solid #00d4ff;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 11px 28px;
+    font-size: 13px;
+    transition: all 0.2s;
+    clip-path: polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px));
+  }
+  .btn-cyan:hover {
+    background: rgba(0,212,255,0.1);
+    box-shadow: 0 0 10px rgba(0,212,255,0.3);
+  }
+
+  /* Dashboard mock styles */
+  .progress-bar {
+    height: 4px;
+    background: rgba(42,42,58,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    transition: width 1.5s ease;
+  }
+
+  @keyframes scan-line {
+    0% { top: -10%; }
+    100% { top: 110%; }
+  }
+  .scan-anim {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,136,0.4), transparent);
+    animation: scan-line 3s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Step number */
+  .step-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0,255,136,0.4);
+  }
+
+  /* Pricing highlight */
+  .pricing-featured {
+    background: linear-gradient(135deg, rgba(0,255,136,0.06) 0%, rgba(0,212,255,0.04) 100%);
+    border: 1px solid rgba(0,255,136,0.4);
+    box-shadow: 0 0 20px rgba(0,255,136,0.1), 0 0 40px rgba(0,255,136,0.05);
+    transform: scale(1.03);
+  }
+
+  /* Tag chip */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    color: #00ff88;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    padding: 4px 12px;
+    clip-path: polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px));
+  }
+
+  /* Divider */
+  .cyber-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #2a2a3a 20%, #2a2a3a 80%, transparent);
+  }
+
+  /* Dashboard card */
+  .dash-card {
+    background: #12121a;
+    border: 1px solid #2a2a3a;
+    padding: 16px;
+    clip-path: polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Assignment priority badge */
+  .badge-high { color: #ff3366; border: 1px solid rgba(255,51,102,0.4); background: rgba(255,51,102,0.08); }
+  .badge-med { color: #ff00ff; border: 1px solid rgba(255,0,255,0.4); background: rgba(255,0,255,0.08); }
+  .badge-low { color: #00d4ff; border: 1px solid rgba(0,212,255,0.4); background: rgba(0,212,255,0.08); }
+
+  /* Noise overlay */
+  .noise {
+    position: relative;
+  }
+  .noise::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Accordion */
+  .faq-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .faq-content.open {
+    max-height: 200px;
+  }
+
+  /* Mobile nav */
+  #mobile-menu { display: none; }
+  #mobile-menu.open { display: block; }
+
+  @media (max-width: 768px) {
+    .cyber-glitch { font-size: 40px !important; }
+  }
+</style>
+</head>
+<body class="noise">
+
+<!-- NAV -->
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 bg-accent flex items-center justify-center" style="clip-path: polygon(0 4px,4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px));">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7L5.5 10.5L12 3.5" stroke="#0a0a0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="font-orbitron font-bold text-lg tracking-widest text-fg">STUDILY</span>
+      </div>
+      <!-- Desktop nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features" class="font-tech text-xs uppercase tracking-widest text-muted_fg hover:text-accent transition-colors duration-200">Features</a>
+        <a href="#how" class="font-tech text-xs uppercase tracking-widest text-muted_fg hover:text-accent transition-colors duration-200">How It Works</a>
+        <a href="#pricing" class="font-tech text-xs uppercase tracking-widest text-muted_fg hover:text-accent transition-colors duration-200">Pricing</a>
+      </div>
+      <!-- CTA -->
+      <div class="hidden md:flex items-center gap-3">
+        <a href="#" class="font-tech text-xs uppercase tracking-widest text-muted_fg hover:text-fg transition-colors">Login</a>
+        <a href="#" class="btn-primary text-xs">Get Started</a>
+      </div>
+      <!-- Mobile hamburger -->
+      <button id="nav-toggle" class="md:hidden text-muted_fg hover:text-accent" onclick="document.getElementById('mobile-menu').classList.toggle('open')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="md:hidden border-t border-border bg-card">
+    <div class="px-4 py-4 flex flex-col gap-4">
+      <a href="#features" class="font-tech text-sm text-muted_fg hover:text-accent">FEATURES</a>
+      <a href="#how" class="font-tech text-sm text-muted_fg hover:text-accent">HOW IT WORKS</a>
+      <a href="#pricing" class="font-tech text-sm text-muted_fg hover:text-accent">PRICING</a>
+      <a href="#" class="btn-primary text-xs w-full justify-center">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex items-center pt-16 overflow-hidden radial-glow-green">
+  <!-- Grid BG -->
+  <div class="absolute inset-0 grid-bg opacity-60 pointer-events-none"></div>
+  <!-- Radial overlays -->
+  <div class="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-accent opacity-5 blur-[120px] pointer-events-none"></div>
+  <div class="absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-cyan opacity-5 blur-[100px] pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <!-- Left: copy -->
+      <div>
+        <div class="tag mb-6 fade-in delay-1">
+          <span style="display:inline-block;width:6px;height:6px;background:#00ff88;border-radius:50%;animation:blink 1s step-end infinite;"></span>
+          AI AGENT ONLINE // V2.4.1
+        </div>
+
+        <h1 class="font-orbitron font-black uppercase leading-none mb-6 fade-in delay-2" style="font-size:clamp(40px,6vw,80px);">
+          <div class="cyber-glitch neon-text" data-text="YOUR ACADEMIC">YOUR ACADEMIC</div>
+          <div class="cyber-glitch" data-text="LIFE," style="color:#e0e0e0;">LIFE,</div>
+          <div class="cyber-glitch" data-text="AUTOMATED." style="color:#00d4ff;text-shadow:0 0 10px rgba(0,212,255,0.6),0 0 20px rgba(0,212,255,0.3);">AUTOMATED.</div>
+        </h1>
+
+        <p class="font-mono text-muted_fg leading-relaxed max-w-lg mb-8 fade-in delay-3" style="font-size:14px;">
+          Studily is an AI-powered academic agent that observes your inbox, tracks every deadline,
+          generates smart notes, and builds adaptive study plans — without you lifting a finger.
+          <span class="neon-text">It's not a to-do app. It runs your academic life.</span>
+        </p>
+
+        <div class="flex flex-wrap gap-4 mb-10 fade-in delay-4">
+          <a href="#" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Get Started Free
+          </a>
+          <a href="#demo" class="btn-cyan">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            See Demo
+          </a>
+        </div>
+
+        <!-- Stats row -->
+        <div class="flex flex-wrap gap-6 fade-in delay-5">
+          <div>
+            <div class="font-orbitron font-bold text-2xl neon-text">12K+</div>
+            <div class="font-tech text-xs text-muted_fg uppercase tracking-widest">Students</div>
+          </div>
+          <div class="w-px bg-border self-stretch hidden sm:block"></div>
+          <div>
+            <div class="font-orbitron font-bold text-2xl neon-text-cyan">98%</div>
+            <div class="font-tech text-xs text-muted_fg uppercase tracking-widest">On-time Rate</div>
+          </div>
+          <div class="w-px bg-border self-stretch hidden sm:block"></div>
+          <div>
+            <div class="font-orbitron font-bold text-2xl neon-text-magenta">3.2h</div>
+            <div class="font-tech text-xs text-muted_fg uppercase tracking-widest">Saved / Day</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Hero dashboard mockup -->
+      <div class="relative float hidden lg:block">
+        <!-- Main dashboard panel -->
+        <div class="relative rounded-none chamfer bg-card border border-border overflow-hidden" style="box-shadow: 0 0 30px rgba(0,255,136,0.1), 0 0 80px rgba(0,255,136,0.04);">
+          <!-- Terminal header -->
+          <div class="flex items-center gap-2 px-4 py-3 border-b border-border bg-muted">
+            <div class="w-3 h-3 rounded-full" style="background:#ff3366;box-shadow:0 0 6px rgba(255,51,102,0.5);"></div>
+            <div class="w-3 h-3 rounded-full" style="background:#ff9900;box-shadow:0 0 6px rgba(255,153,0,0.5);"></div>
+            <div class="w-3 h-3 rounded-full" style="background:#00ff88;box-shadow:0 0 6px rgba(0,255,136,0.5);"></div>
+            <div class="ml-4 font-tech text-xs text-muted_fg tracking-widest">STUDILY_OS // ACADEMIC AGENT v2.4</div>
+            <div class="ml-auto font-tech text-xs text-accent" style="animation:blink 1.5s step-end infinite;">● LIVE</div>
+          </div>
+          <div class="scan-anim" style="z-index:5;"></div>
+          <div class="p-5 space-y-4">
+            <!-- Active tasks -->
+            <div>
+              <div class="font-tech text-xs text-muted_fg uppercase tracking-widest mb-3">
+                <span class="text-accent">></span> ACTIVE TASKS // 3 DETECTED
+              </div>
+              <div class="space-y-2">
+                <div class="dash-card flex items-center justify-between">
+                  <div>
+                    <div class="font-mono text-xs text-fg font-semibold">CS401 - Neural Networks Essay</div>
+                    <div class="font-tech text-xs text-muted_fg mt-1">DUE: 48h 12m // Source: Email</div>
+                  </div>
+                  <span class="badge-high font-tech text-xs px-2 py-1" style="clip-path:polygon(0 3px,3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px));">HIGH</span>
+                </div>
+                <div class="dash-card flex items-center justify-between">
+                  <div>
+                    <div class="font-mono text-xs text-fg font-semibold">MATH301 - Calculus Problem Set</div>
+                    <div class="font-tech text-xs text-muted_fg mt-1">DUE: 5d 3h // Source: Canvas LMS</div>
+                  </div>
+                  <span class="badge-med font-tech text-xs px-2 py-1" style="clip-path:polygon(0 3px,3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px));">MED</span>
+                </div>
+                <div class="dash-card flex items-center justify-between">
+                  <div>
+                    <div class="font-mono text-xs text-fg font-semibold">PHY201 - Lab Report</div>
+                    <div class="font-tech text-xs text-muted_fg mt-1">DUE: 7d // Source: Discord</div>
+                  </div>
+                  <span class="badge-low font-tech text-xs px-2 py-1" style="clip-path:polygon(0 3px,3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px));">LOW</span>
+                </div>
+              </div>
+            </div>
+            <!-- Study plan -->
+            <div class="cyber-divider"></div>
+            <div>
+              <div class="font-tech text-xs text-muted_fg uppercase tracking-widest mb-3">
+                <span class="text-cyan" style="text-shadow:0 0 8px rgba(0,212,255,0.6);">></span> TODAY'S STUDY PLAN
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <div class="bg-muted p-2 text-center" style="clip-path:polygon(0 3px,3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px));">
+                  <div class="font-tech text-xs text-muted_fg">09:00</div>
+                  <div class="font-mono text-xs text-accent mt-1">CS401</div>
+                  <div class="font-tech text-xs text-muted_fg">90m</div>
+                </div>
+                <div class="bg-muted p-2 text-center" style="clip-path:polygon(0 3px,3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px));">
+                  <div class="font-tech text-xs text-muted_fg">11:00</div>
+                  <div class="font-mono text-xs text-cyan mt-1" style="text-shadow:0 0 6px rgba(0,212,255,0.5);">BREAK</div>
+                  <div class="font-tech text-xs text-muted_fg">30m</div>
+                </div>
+                <div class="bg-muted p-2 text-center" style="clip-path:polygon(0 3px,3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px));">
+                  <div class="font-tech text-xs text-muted_fg">11:30</div>
+                  <div class="font-mono text-xs text-magenta mt-1" style="text-shadow:0 0 6px rgba(255,0,255,0.5);">MATH</div>
+                  <div class="font-tech text-xs text-muted_fg">60m</div>
+                </div>
+                <div class="bg-muted p-2 text-center" style="clip-path:polygon(0 3px,3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px));">
+                  <div class="font-tech text-xs text-muted_fg">14:00</div>
+                  <div class="font-mono text-xs text-accent mt-1">PHY</div>
+                  <div class="font-tech text-xs text-muted_fg">45m</div>
+                </div>
+              </div>
+            </div>
+            <!-- AI alert -->
+            <div class="cyber-divider"></div>
+            <div class="flex items-start gap-3 p-3 rounded-none" style="background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);clip-path:polygon(0 6px,6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px));">
+              <div style="color:#00ff88;font-size:16px;margin-top:2px;">⚡</div>
+              <div>
+                <div class="font-mono text-xs text-accent font-semibold">AGENT ACTION</div>
+                <div class="font-tech text-xs text-muted_fg mt-1">Detected new assignment from professor@cs.edu — added to queue &amp; rescheduled study plan automatically.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Floating mini badge -->
+        <div class="absolute -top-4 -right-4 chamfer-sm bg-muted border border-border px-4 py-2 pulse-glow">
+          <div class="font-tech text-xs text-accent tracking-widest">AI AGENT</div>
+          <div class="font-orbitron font-bold text-sm text-fg">ACTIVE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM SECTION -->
+<section class="py-24 relative overflow-hidden" style="background:linear-gradient(180deg,#0a0a0f 0%,#0e0e18 100%);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="tag mb-4 mx-auto inline-flex" style="border-color:rgba(255,51,102,0.3);color:#ff3366;background:rgba(255,51,102,0.06);">⚠ THE PROBLEM</div>
+      <h2 class="font-orbitron font-bold uppercase text-4xl text-fg leading-tight">
+        Students Are <span style="color:#ff3366;text-shadow:0 0 10px rgba(255,51,102,0.5);">Drowning</span>
+      </h2>
+      <p class="font-mono text-muted_fg mt-4 max-w-xl mx-auto text-sm leading-relaxed">
+        The modern student juggles 6+ apps, 12+ communication channels, and 40+ deadlines per semester — manually.
+      </p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Card 1 -->
+      <div class="dash-card card-hover reveal" style="border-color:#2a2a3a;">
+        <div class="text-3xl mb-4">💀</div>
+        <h3 class="font-orbitron font-bold text-sm uppercase tracking-wide text-fg mb-2">Missed Deadlines</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">Assignments buried in emails, Discord, and portals. You forget. Grades suffer.</p>
+        <div class="mt-4 font-orbitron font-black text-2xl" style="color:#ff3366;text-shadow:0 0 10px rgba(255,51,102,0.4);">43%</div>
+        <div class="font-tech text-xs text-muted_fg">of students miss at least one major deadline per semester</div>
+      </div>
+      <!-- Card 2 -->
+      <div class="dash-card card-hover reveal" style="border-color:#2a2a3a;">
+        <div class="text-3xl mb-4">🗂️</div>
+        <h3 class="font-orbitron font-bold text-sm uppercase tracking-wide text-fg mb-2">Scattered Notes</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">PDFs, photos, docs spread across 5 devices. Nothing's organized. Nothing's searchable.</p>
+        <div class="mt-4 font-orbitron font-black text-2xl" style="color:#ff3366;text-shadow:0 0 10px rgba(255,51,102,0.4);">7+</div>
+        <div class="font-tech text-xs text-muted_fg">apps average student uses to manage academic work</div>
+      </div>
+      <!-- Card 3 -->
+      <div class="dash-card card-hover reveal" style="border-color:#2a2a3a;">
+        <div class="text-3xl mb-4">😵</div>
+        <h3 class="font-orbitron font-bold text-sm uppercase tracking-wide text-fg mb-2">Exam Panic</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">No study plan means cramming the night before. Anxiety, poor performance, burnout.</p>
+        <div class="mt-4 font-orbitron font-black text-2xl" style="color:#ff3366;text-shadow:0 0 10px rgba(255,51,102,0.4);">68%</div>
+        <div class="font-tech text-xs text-muted_fg">of students report high stress levels during exam periods</div>
+      </div>
+      <!-- Card 4 -->
+      <div class="dash-card card-hover reveal" style="border-color:#2a2a3a;">
+        <div class="text-3xl mb-4">⏳</div>
+        <h3 class="font-orbitron font-bold text-sm uppercase tracking-wide text-fg mb-2">Zero Planning</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">No system to distribute study time. Everything piles up at the end of the week.</p>
+        <div class="mt-4 font-orbitron font-black text-2xl" style="color:#ff3366;text-shadow:0 0 10px rgba(255,51,102,0.4);">3.2h</div>
+        <div class="font-tech text-xs text-muted_fg">wasted daily on manual academic organization tasks</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION SECTION -->
+<section class="py-24 relative overflow-hidden" style="background:linear-gradient(135deg,#0a0a0f 0%,#0d1219 50%,#0a0a0f 100%);">
+  <div class="absolute inset-0 grid-bg opacity-40 pointer-events-none"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full" style="background:radial-gradient(ellipse,rgba(0,255,136,0.05) 0%,transparent 70%);pointer-events:none;"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="tag mb-6 mx-auto inline-flex reveal">✦ THE SOLUTION</div>
+    <h2 class="font-orbitron font-black uppercase leading-tight mb-6 reveal" style="font-size:clamp(32px,5vw,64px);">
+      An AI System That<br>
+      <span class="grad-text">Runs Your Academic Workflow</span>
+    </h2>
+    <p class="font-mono text-muted_fg max-w-2xl mx-auto mb-10 leading-relaxed reveal text-sm">
+      Studily isn't an app you use — it's an agent that works for you. It reads your emails, scrapes your portals,
+      parses your syllabi, and intelligently manages every piece of your academic life. You focus on learning.
+      Studily handles the rest.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4 reveal">
+      <div class="flex items-center gap-2 font-tech text-xs text-muted_fg">
+        <span class="text-accent">✓</span> No manual input required
+      </div>
+      <div class="flex items-center gap-2 font-tech text-xs text-muted_fg">
+        <span class="text-accent">✓</span> Works while you sleep
+      </div>
+      <div class="flex items-center gap-2 font-tech text-xs text-muted_fg">
+        <span class="text-accent">✓</span> Adapts to your pace
+      </div>
+      <div class="flex items-center gap-2 font-tech text-xs text-muted_fg">
+        <span class="text-accent">✓</span> Connects to all your tools
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES GRID -->
+<section id="features" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="tag mb-4 mx-auto inline-flex">// CAPABILITIES</div>
+      <h2 class="font-orbitron font-bold uppercase text-4xl text-fg">Core Features</h2>
+      <p class="font-mono text-muted_fg mt-4 text-sm">Every module of your academic life, automated by AI.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Feature cards -->
+      <div class="dash-card card-hover reveal group relative overflow-hidden" style="background:linear-gradient(135deg,#12121a,#161624);">
+        <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-5 group-hover:opacity-10 transition-opacity" style="background:#00ff88;filter:blur(30px);transform:translate(30%,-30%);"></div>
+        <div class="text-3xl mb-4">📥</div>
+        <div class="font-tech text-xs text-accent uppercase tracking-widest mb-1">MODULE_01</div>
+        <h3 class="font-orbitron font-bold text-base uppercase text-fg mb-3">Assignment Auto-Tracking</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">Connects to Gmail, Canvas, Slack, Discord, and your syllabus. Detects new assignments automatically — no manual entry ever.</p>
+        <div class="mt-5 flex items-center gap-2 font-tech text-xs text-accent">
+          <span>→</span> ACTIVE MONITORING
+        </div>
+      </div>
+      <div class="dash-card card-hover reveal group relative overflow-hidden" style="background:linear-gradient(135deg,#12121a,#161624);">
+        <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-5 group-hover:opacity-10 transition-opacity" style="background:#00d4ff;filter:blur(30px);transform:translate(30%,-30%);"></div>
+        <div class="text-3xl mb-4">🧠</div>
+        <div class="font-tech text-xs text-cyan uppercase tracking-widest mb-1" style="text-shadow:0 0 8px rgba(0,212,255,0.5);">MODULE_02</div>
+        <h3 class="font-orbitron font-bold text-base uppercase text-fg mb-3">Smart Study Planner</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">Builds an optimized study schedule based on deadlines, difficulty, and your past performance. Automatically redistributes when plans shift.</p>
+        <div class="mt-5 flex items-center gap-2 font-tech text-xs text-cyan" style="text-shadow:0 0 8px rgba(0,212,255,0.5);">
+          <span>→</span> ADAPTIVE LOGIC
+        </div>
+      </div>
+      <div class="dash-card card-hover reveal group relative overflow-hidden" style="background:linear-gradient(135deg,#12121a,#161624);">
+        <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-5 group-hover:opacity-10 transition-opacity" style="background:#ff00ff;filter:blur(30px);transform:translate(30%,-30%);"></div>
+        <div class="text-3xl mb-4">✍️</div>
+        <div class="font-tech text-xs text-magenta uppercase tracking-widest mb-1" style="text-shadow:0 0 8px rgba(255,0,255,0.5);">MODULE_03</div>
+        <h3 class="font-orbitron font-bold text-base uppercase text-fg mb-3">AI Notes Generator</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">Upload lecture slides, recordings, or PDFs. Studily generates structured, linked study notes with key concepts, summaries, and flashcards.</p>
+        <div class="mt-5 flex items-center gap-2 font-tech text-xs text-magenta" style="text-shadow:0 0 8px rgba(255,0,255,0.5);">
+          <span>→</span> INSTANT PROCESSING
+        </div>
+      </div>
+      <div class="dash-card card-hover reveal group relative overflow-hidden" style="background:linear-gradient(135deg,#12121a,#161624);">
+        <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-5 group-hover:opacity-10 transition-opacity" style="background:#00ff88;filter:blur(30px);transform:translate(30%,-30%);"></div>
+        <div class="text-3xl mb-4">🔄</div>
+        <div class="font-tech text-xs text-accent uppercase tracking-widest mb-1">MODULE_04</div>
+        <h3 class="font-orbitron font-bold text-base uppercase text-fg mb-3">Adaptive Scheduling</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">Fell behind? Got sick? Studily detects lag and automatically reschedules your workload. No guilt, no stress — just a new optimal path.</p>
+        <div class="mt-5 flex items-center gap-2 font-tech text-xs text-accent">
+          <span>→</span> REAL-TIME ADJUSTMENT
+        </div>
+      </div>
+      <div class="dash-card card-hover reveal group relative overflow-hidden" style="background:linear-gradient(135deg,#12121a,#161624);">
+        <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-5 group-hover:opacity-10 transition-opacity" style="background:#00d4ff;filter:blur(30px);transform:translate(30%,-30%);"></div>
+        <div class="text-3xl mb-4">⏰</div>
+        <div class="font-tech text-xs text-cyan uppercase tracking-widest mb-1" style="text-shadow:0 0 8px rgba(0,212,255,0.5);">MODULE_05</div>
+        <h3 class="font-orbitron font-bold text-base uppercase text-fg mb-3">Deadline Intelligence</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">Multi-layer reminder engine with context-aware urgency scoring. Knows which deadlines are most at risk before you do.</p>
+        <div class="mt-5 flex items-center gap-2 font-tech text-xs text-cyan" style="text-shadow:0 0 8px rgba(0,212,255,0.5);">
+          <span>→</span> PREDICTIVE ALERTS
+        </div>
+      </div>
+      <div class="dash-card card-hover reveal group relative overflow-hidden" style="background:linear-gradient(135deg,#12121a,#161624);">
+        <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-5 group-hover:opacity-10 transition-opacity" style="background:#ff00ff;filter:blur(30px);transform:translate(30%,-30%);"></div>
+        <div class="text-3xl mb-4">🔗</div>
+        <div class="font-tech text-xs text-magenta uppercase tracking-widest mb-1" style="text-shadow:0 0 8px rgba(255,0,255,0.5);">MODULE_06</div>
+        <h3 class="font-orbitron font-bold text-base uppercase text-fg mb-3">Deep Integrations</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">Canvas, Blackboard, Moodle, Gmail, Outlook, Notion, Discord, Slack — Studily connects everywhere your assignments hide.</p>
+        <div class="mt-5 flex items-center gap-2 font-tech text-xs text-magenta" style="text-shadow:0 0 8px rgba(255,0,255,0.5);">
+          <span>→</span> 40+ INTEGRATIONS
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="py-24 relative overflow-hidden" style="background:linear-gradient(180deg,#0a0a0f,#0d0d18,#0a0a0f);">
+  <div class="absolute inset-0 grid-bg opacity-30 pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="tag mb-4 mx-auto inline-flex">// PROCESS</div>
+      <h2 class="font-orbitron font-bold uppercase text-4xl text-fg">How Studily Works</h2>
+      <p class="font-mono text-muted_fg mt-4 text-sm">Three steps. Zero friction. Fully autonomous.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8 relative">
+      <!-- Connector lines (desktop) -->
+      <div class="hidden md:block absolute top-16 left-1/3 right-1/3 h-px" style="background:linear-gradient(90deg,rgba(0,255,136,0.3),rgba(0,212,255,0.3));"></div>
+
+      <!-- Step 1 -->
+      <div class="text-center reveal">
+        <div class="step-num mb-2">01</div>
+        <div class="chamfer bg-muted border border-border mx-auto w-20 h-20 flex items-center justify-center mb-6 pulse-glow" style="margin-top:-16px;">
+          <span style="font-size:28px;">👁️</span>
+        </div>
+        <h3 class="font-orbitron font-bold text-xl uppercase text-fg mb-3">Observe</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed max-w-xs mx-auto">
+          Studily silently watches your inbox, LMS portals, Discord servers, and messages. It identifies every assignment, announcement, and exam mention in real-time.
+        </p>
+        <div class="mt-4 font-tech text-xs text-accent">
+          <span style="animation:blink 1s step-end infinite;">█</span> MONITORING ACTIVE
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="text-center reveal">
+        <div class="step-num mb-2">02</div>
+        <div class="chamfer bg-muted mx-auto w-20 h-20 flex items-center justify-center mb-6" style="border:1px solid rgba(0,212,255,0.4);box-shadow:0 0 15px rgba(0,212,255,0.15);margin-top:-16px;">
+          <span style="font-size:28px;">🧩</span>
+        </div>
+        <h3 class="font-orbitron font-bold text-xl uppercase text-fg mb-3">Organize</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed max-w-xs mx-auto">
+          Every task is parsed, prioritized, and structured. Studily creates an intelligent academic map — deadlines, dependencies, difficulty levels — all in one unified dashboard.
+        </p>
+        <div class="mt-4 font-tech text-xs text-cyan" style="text-shadow:0 0 8px rgba(0,212,255,0.5);">
+          <span style="animation:blink 1s step-end infinite;">█</span> PROCESSING DATA
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="text-center reveal">
+        <div class="step-num mb-2">03</div>
+        <div class="chamfer bg-muted mx-auto w-20 h-20 flex items-center justify-center mb-6" style="border:1px solid rgba(255,0,255,0.4);box-shadow:0 0 15px rgba(255,0,255,0.15);margin-top:-16px;">
+          <span style="font-size:28px;">⚡</span>
+        </div>
+        <h3 class="font-orbitron font-bold text-xl uppercase text-fg mb-3">Execute</h3>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed max-w-xs mx-auto">
+          Daily study plans are generated, reminders are dispatched, notes are compiled, and your schedule is dynamically updated. All automatic. All optimized for you.
+        </p>
+        <div class="mt-4 font-tech text-xs text-magenta" style="text-shadow:0 0 8px rgba(255,0,255,0.5);">
+          <span style="animation:blink 1s step-end infinite;">█</span> EXECUTING PLAN
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section id="demo" class="py-24 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="tag mb-4 mx-auto inline-flex">// INTERFACE PREVIEW</div>
+      <h2 class="font-orbitron font-bold uppercase text-4xl text-fg">Your Command Center</h2>
+      <p class="font-mono text-muted_fg mt-4 text-sm">A real-time view into your entire academic life.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="chamfer bg-card border border-border overflow-hidden" style="box-shadow:0 0 40px rgba(0,255,136,0.07),0 0 100px rgba(0,255,136,0.03);">
+        <!-- Top bar -->
+        <div class="flex items-center gap-2 px-5 py-3 border-b border-border" style="background:#0e0e18;">
+          <div class="w-3 h-3 rounded-full" style="background:#ff3366;"></div>
+          <div class="w-3 h-3 rounded-full" style="background:#ffaa00;"></div>
+          <div class="w-3 h-3 rounded-full" style="background:#00ff88;"></div>
+          <div class="flex-1 mx-6">
+            <div class="chamfer-sm bg-bg border border-border px-4 py-1 font-tech text-xs text-muted_fg tracking-widest text-center" style="max-width:300px;margin:0 auto;">
+              app.studily.ai/dashboard
+            </div>
+          </div>
+          <div class="font-tech text-xs text-muted_fg">STUDILY OS v2.4.1</div>
+        </div>
+
+        <!-- Dashboard body -->
+        <div class="flex flex-col lg:flex-row">
+          <!-- Sidebar -->
+          <div class="lg:w-56 border-b lg:border-b-0 lg:border-r border-border p-4 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible" style="background:rgba(14,14,24,0.7);">
+            <div class="font-tech text-xs text-muted_fg uppercase tracking-widest mb-2 hidden lg:block">&gt; NAVIGATION</div>
+            <div class="flex lg:flex-col gap-2 min-w-max lg:min-w-0">
+              <button class="flex items-center gap-2 px-3 py-2 font-tech text-xs text-accent whitespace-nowrap" style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);clip-path:polygon(0 4px,4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px));">
+                <span>📊</span> Dashboard
+              </button>
+              <button class="flex items-center gap-2 px-3 py-2 font-tech text-xs text-muted_fg hover:text-fg whitespace-nowrap transition-colors">
+                <span>📋</span> Assignments
+              </button>
+              <button class="flex items-center gap-2 px-3 py-2 font-tech text-xs text-muted_fg hover:text-fg whitespace-nowrap transition-colors">
+                <span>📅</span> Study Plan
+              </button>
+              <button class="flex items-center gap-2 px-3 py-2 font-tech text-xs text-muted_fg hover:text-fg whitespace-nowrap transition-colors">
+                <span>📝</span> Notes
+              </button>
+              <button class="flex items-center gap-2 px-3 py-2 font-tech text-xs text-muted_fg hover:text-fg whitespace-nowrap transition-colors">
+                <span>🔗</span> Integrations
+              </button>
+            </div>
+          </div>
+
+          <!-- Main content -->
+          <div class="flex-1 p-5 space-y-5">
+            <!-- Header row -->
+            <div class="flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <div class="font-orbitron font-bold text-lg text-fg">Good morning, <span class="neon-text">Alex</span></div>
+                <div class="font-tech text-xs text-muted_fg">Monday, Nov 18 // 3 critical deadlines this week</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-tech text-xs text-muted_fg">Agent status:</span>
+                <span class="font-tech text-xs text-accent" style="text-shadow:0 0 8px rgba(0,255,136,0.5);">
+                  <span style="display:inline-block;width:6px;height:6px;background:#00ff88;border-radius:50%;animation:blink 1s step-end infinite;margin-right:4px;"></span>
+                  RUNNING
+                </span>
+              </div>
+            </div>
+
+            <!-- Stats cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="dash-card text-center">
+                <div class="font-orbitron font-bold text-2xl neon-text">7</div>
+                <div class="font-tech text-xs text-muted_fg mt-1">Active Tasks</div>
+              </div>
+              <div class="dash-card text-center">
+                <div class="font-orbitron font-bold text-2xl" style="color:#00d4ff;text-shadow:0 0 10px rgba(0,212,255,0.5);">2</div>
+                <div class="font-tech text-xs text-muted_fg mt-1">Due This Week</div>
+              </div>
+              <div class="dash-card text-center">
+                <div class="font-orbitron font-bold text-2xl" style="color:#ff00ff;text-shadow:0 0 10px rgba(255,0,255,0.4);">85%</div>
+                <div class="font-tech text-xs text-muted_fg mt-1">On Track</div>
+              </div>
+              <div class="dash-card text-center">
+                <div class="font-orbitron font-bold text-2xl neon-text">4h</div>
+                <div class="font-tech text-xs text-muted_fg mt-1">Planned Today</div>
+              </div>
+            </div>
+
+            <!-- Bottom row: assignments + progress -->
+            <div class="grid lg:grid-cols-2 gap-5">
+              <!-- Upcoming assignments -->
+              <div>
+                <div class="font-tech text-xs text-muted_fg uppercase tracking-widest mb-3">
+                  <span class="text-accent">&gt;</span> UPCOMING ASSIGNMENTS
+                </div>
+                <div class="space-y-2">
+                  <div class="dash-card">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-semibold text-fg">Neural Networks Essay</span>
+                      <span class="badge-high font-tech text-xs px-2 py-0.5" style="clip-path:polygon(0 2px,2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px));">URGENT</span>
+                    </div>
+                    <div class="progress-bar rounded-none">
+                      <div class="progress-fill" style="width:35%;background:linear-gradient(90deg,#ff3366,#ff6699);"></div>
+                    </div>
+                    <div class="flex justify-between mt-1 font-tech text-xs text-muted_fg">
+                      <span>35% complete</span><span>Due: 48h</span>
+                    </div>
+                  </div>
+                  <div class="dash-card">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-semibold text-fg">Calculus Problem Set</span>
+                      <span class="badge-med font-tech text-xs px-2 py-0.5" style="clip-path:polygon(0 2px,2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px));">MEDIUM</span>
+                    </div>
+                    <div class="progress-bar rounded-none">
+                      <div class="progress-fill" style="width:60%;background:linear-gradient(90deg,#ff00ff,#cc00cc);"></div>
+                    </div>
+                    <div class="flex justify-between mt-1 font-tech text-xs text-muted_fg">
+                      <span>60% complete</span><span>Due: 5d</span>
+                    </div>
+                  </div>
+                  <div class="dash-card">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-semibold text-fg">Physics Lab Report</span>
+                      <span class="badge-low font-tech text-xs px-2 py-0.5" style="clip-path:polygon(0 2px,2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px));">LOW</span>
+                    </div>
+                    <div class="progress-bar rounded-none">
+                      <div class="progress-fill" style="width:10%;background:linear-gradient(90deg,#00d4ff,#0099bb);"></div>
+                    </div>
+                    <div class="flex justify-between mt-1 font-tech text-xs text-muted_fg">
+                      <span>10% complete</span><span>Due: 7d</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Today's schedule -->
+              <div>
+                <div class="font-tech text-xs text-muted_fg uppercase tracking-widest mb-3">
+                  <span class="text-cyan" style="text-shadow:0 0 8px rgba(0,212,255,0.5);">&gt;</span> TODAY'S SCHEDULE
+                </div>
+                <div class="relative">
+                  <div class="absolute left-2 top-0 bottom-0 w-px" style="background:linear-gradient(180deg,rgba(0,255,136,0.3),rgba(0,212,255,0.3),rgba(255,0,255,0.3));"></div>
+                  <div class="space-y-3 pl-7">
+                    <div class="relative">
+                      <div class="absolute -left-5 top-2 w-2 h-2 rounded-full" style="background:#00ff88;box-shadow:0 0 6px rgba(0,255,136,0.5);"></div>
+                      <div class="dash-card">
+                        <div class="flex justify-between items-center">
+                          <div>
+                            <div class="font-mono text-xs font-semibold text-fg">CS401 Deep Study</div>
+                            <div class="font-tech text-xs text-muted_fg">Neural Networks Chapter 7-9</div>
+                          </div>
+                          <div class="font-tech text-xs text-accent text-right">09:00<br>90m</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="relative">
+                      <div class="absolute -left-5 top-2 w-2 h-2 rounded-full" style="background:#2a2a3a;"></div>
+                      <div class="dash-card" style="opacity:0.5;">
+                        <div class="flex justify-between items-center">
+                          <div>
+                            <div class="font-mono text-xs font-semibold text-fg">Break</div>
+                            <div class="font-tech text-xs text-muted_fg">Walk, hydrate</div>
+                          </div>
+                          <div class="font-tech text-xs text-muted_fg text-right">10:30<br>30m</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="relative">
+                      <div class="absolute -left-5 top-2 w-2 h-2 rounded-full" style="background:#00d4ff;box-shadow:0 0 6px rgba(0,212,255,0.5);"></div>
+                      <div class="dash-card">
+                        <div class="flex justify-between items-center">
+                          <div>
+                            <div class="font-mono text-xs font-semibold text-fg">MATH301 Problem Set</div>
+                            <div class="font-tech text-xs text-muted_fg">Problems 14-21</div>
+                          </div>
+                          <div class="font-tech text-xs text-cyan text-right" style="text-shadow:0 0 6px rgba(0,212,255,0.5);">11:00<br>60m</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="relative">
+                      <div class="absolute -left-5 top-2 w-2 h-2 rounded-full" style="background:#ff00ff;box-shadow:0 0 6px rgba(255,0,255,0.5);"></div>
+                      <div class="dash-card">
+                        <div class="flex justify-between items-center">
+                          <div>
+                            <div class="font-mono text-xs font-semibold text-fg">PHY201 Notes Review</div>
+                            <div class="font-tech text-xs text-muted_fg">AI-generated summary</div>
+                          </div>
+                          <div class="font-tech text-xs text-magenta text-right" style="text-shadow:0 0 6px rgba(255,0,255,0.5);">14:00<br>45m</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="py-24 relative overflow-hidden">
+  <div class="absolute inset-0 grid-bg opacity-25 pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="tag mb-4 mx-auto inline-flex">// PRICING</div>
+      <h2 class="font-orbitron font-bold uppercase text-4xl text-fg">Simple Pricing</h2>
+      <p class="font-mono text-muted_fg mt-4 text-sm">One tool. All your academic chaos, eliminated.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 items-center max-w-5xl mx-auto">
+      <!-- Free -->
+      <div class="chamfer dash-card card-hover reveal p-6">
+        <div class="font-tech text-xs text-muted_fg uppercase tracking-widest mb-1">TIER_01</div>
+        <h3 class="font-orbitron font-bold text-lg uppercase text-fg mb-1">Free</h3>
+        <div class="font-orbitron font-black text-3xl text-fg mb-1">$0<span class="text-muted_fg font-mono text-sm font-normal">/mo</span></div>
+        <p class="font-tech text-xs text-muted_fg mb-5">Basic agent for new students.</p>
+        <div class="space-y-2 mb-6">
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-accent">✓</span> 3 active assignments</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-accent">✓</span> Gmail integration</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-accent">✓</span> Basic study plan</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-muted_fg">✗</span> AI Notes</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-muted_fg">✗</span> Adaptive scheduling</div>
+        </div>
+        <a href="#" class="btn-outline w-full justify-center text-xs block">Get Free</a>
+      </div>
+
+      <!-- Pro (featured) -->
+      <div class="chamfer pricing-featured reveal p-6 relative">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2">
+          <div class="tag" style="background:rgba(0,255,136,0.15);border-color:rgba(0,255,136,0.5);">MOST POPULAR</div>
+        </div>
+        <div class="font-tech text-xs text-accent uppercase tracking-widest mb-1">TIER_02</div>
+        <h3 class="font-orbitron font-bold text-lg uppercase text-fg mb-1">Pro</h3>
+        <div class="font-orbitron font-black text-3xl neon-text mb-1">$9<span class="text-muted_fg font-mono text-sm font-normal">/mo</span></div>
+        <p class="font-tech text-xs text-muted_fg mb-5">Full academic operating system.</p>
+        <div class="space-y-2 mb-6">
+          <div class="flex items-center gap-2 font-tech text-xs text-fg"><span class="text-accent">✓</span> Unlimited assignments</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-fg"><span class="text-accent">✓</span> All integrations (40+)</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-fg"><span class="text-accent">✓</span> AI Notes Generator</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-fg"><span class="text-accent">✓</span> Adaptive scheduling</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-fg"><span class="text-accent">✓</span> Deadline Intelligence</div>
+        </div>
+        <a href="#" class="btn-primary w-full justify-center text-xs block">Start Pro Trial</a>
+      </div>
+
+      <!-- Team -->
+      <div class="chamfer dash-card card-hover reveal p-6">
+        <div class="font-tech text-xs text-cyan uppercase tracking-widest mb-1" style="text-shadow:0 0 8px rgba(0,212,255,0.5);">TIER_03</div>
+        <h3 class="font-orbitron font-bold text-lg uppercase text-fg mb-1">Team</h3>
+        <div class="font-orbitron font-black text-3xl mb-1" style="color:#00d4ff;text-shadow:0 0 10px rgba(0,212,255,0.4);">$6<span class="text-muted_fg font-mono text-sm font-normal">/user/mo</span></div>
+        <p class="font-tech text-xs text-muted_fg mb-5">For study groups &amp; university orgs.</p>
+        <div class="space-y-2 mb-6">
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-cyan" style="text-shadow:0 0 6px rgba(0,212,255,0.5);">✓</span> Everything in Pro</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-cyan" style="text-shadow:0 0 6px rgba(0,212,255,0.5);">✓</span> Shared study plans</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-cyan" style="text-shadow:0 0 6px rgba(0,212,255,0.5);">✓</span> Group progress tracking</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-cyan" style="text-shadow:0 0 6px rgba(0,212,255,0.5);">✓</span> Admin dashboard</div>
+          <div class="flex items-center gap-2 font-tech text-xs text-muted_fg"><span class="text-cyan" style="text-shadow:0 0 6px rgba(0,212,255,0.5);">✓</span> Priority support</div>
+        </div>
+        <a href="#" class="btn-cyan w-full justify-center text-xs block">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="tag mb-4 mx-auto inline-flex">// FIELD REPORTS</div>
+      <h2 class="font-orbitron font-bold uppercase text-4xl text-fg">Students Speak</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="dash-card card-hover reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 chamfer-sm flex items-center justify-center font-orbitron font-bold text-sm" style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:#00ff88;">AL</div>
+          <div>
+            <div class="font-mono text-sm font-semibold text-fg">Alex L.</div>
+            <div class="font-tech text-xs text-muted_fg">CS Junior @ MIT</div>
+          </div>
+        </div>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">"I had 3 courses, 2 projects, and a research paper all due in the same week. Studily caught all of them from my emails and had a plan ready before I even opened my laptop."</p>
+        <div class="mt-4 font-orbitron text-xs text-accent tracking-widest">★★★★★</div>
+      </div>
+      <div class="dash-card card-hover reveal" style="border-color:rgba(0,212,255,0.2);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 chamfer-sm flex items-center justify-center font-orbitron font-bold text-sm" style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);color:#00d4ff;">MR</div>
+          <div>
+            <div class="font-mono text-sm font-semibold text-fg">Maya R.</div>
+            <div class="font-tech text-xs text-muted_fg">Pre-med @ Johns Hopkins</div>
+          </div>
+        </div>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">"The AI notes feature is insane. I upload a 3-hour lecture recording, and 5 minutes later I have organized notes with key concepts highlighted. It saved my exams."</p>
+        <div class="mt-4 font-orbitron text-xs text-cyan tracking-widest" style="text-shadow:0 0 6px rgba(0,212,255,0.4);">★★★★★</div>
+      </div>
+      <div class="dash-card card-hover reveal" style="border-color:rgba(255,0,255,0.2);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 chamfer-sm flex items-center justify-center font-orbitron font-bold text-sm" style="background:rgba(255,0,255,0.1);border:1px solid rgba(255,0,255,0.3);color:#ff00ff;">JK</div>
+          <div>
+            <div class="font-mono text-sm font-semibold text-fg">Jaden K.</div>
+            <div class="font-tech text-xs text-muted_fg">Design Sophomore @ RISD</div>
+          </div>
+        </div>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed">"I kept missing deadlines because they came from like 4 different places — email, Discord, Slack, Canvas. Studily pulls from all of them. I haven't missed a deadline in 3 months."</p>
+        <div class="mt-4 font-orbitron text-xs text-magenta tracking-widest" style="text-shadow:0 0 6px rgba(255,0,255,0.4);">★★★★★</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="py-32 relative overflow-hidden">
+  <div class="absolute inset-0 grid-bg opacity-40 pointer-events-none"></div>
+  <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse at 50% 50%,rgba(0,255,136,0.07) 0%,transparent 65%);"></div>
+  <!-- Corner glow orbs -->
+  <div class="absolute top-0 left-0 w-64 h-64 rounded-full opacity-10 blur-[80px]" style="background:#00ff88;"></div>
+  <div class="absolute bottom-0 right-0 w-64 h-64 rounded-full opacity-8 blur-[80px]" style="background:#00d4ff;"></div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+    <div class="tag mb-6 mx-auto inline-flex reveal">⚡ START NOW</div>
+    <h2 class="font-orbitron font-black uppercase leading-tight mb-6 reveal" style="font-size:clamp(36px,6vw,72px);">
+      Stop Managing.<br>
+      <span class="neon-text">Start Studying.</span>
+    </h2>
+    <p class="font-mono text-muted_fg max-w-lg mx-auto mb-10 leading-relaxed text-sm reveal">
+      Join 12,000+ students who handed off their academic logistics to an AI agent.
+      No setup required. Free to start.
+    </p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 reveal">
+      <a href="#" class="btn-primary text-sm px-10 py-4 neon-glow-lg">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Try Studily Free
+      </a>
+      <div class="font-tech text-xs text-muted_fg">No credit card required · Set up in 2 minutes</div>
+    </div>
+    <!-- Terminal command hint -->
+    <div class="mt-12 reveal">
+      <div class="inline-flex items-center gap-2 px-5 py-3 font-mono text-xs bg-bg border border-border" style="clip-path:polygon(0 6px,6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px));">
+        <span class="text-accent">$</span>
+        <span class="text-muted_fg">npx studily init --connect gmail,canvas,discord</span>
+        <span class="text-accent" style="animation:blink 1s step-end infinite;">█</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-border py-14 relative" style="background:#09090e;">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+      <!-- Brand -->
+      <div class="col-span-2 sm:col-span-2 lg:col-span-1">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-7 h-7 bg-accent flex items-center justify-center" style="clip-path:polygon(0 4px,4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px));">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7L5.5 10.5L12 3.5" stroke="#0a0a0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="font-orbitron font-bold text-base tracking-widest text-fg">STUDILY</span>
+        </div>
+        <p class="font-tech text-xs text-muted_fg leading-relaxed max-w-xs">Your AI academic agent. Observes, organizes, and executes your entire student workflow automatically.</p>
+        <div class="mt-4 flex items-center gap-2 font-tech text-xs text-accent">
+          <span style="display:inline-block;width:6px;height:6px;background:#00ff88;border-radius:50%;animation:blink 1s step-end infinite;"></span>
+          AGENT ONLINE
+        </div>
+      </div>
+
+      <!-- Product -->
+      <div>
+        <div class="font-tech text-xs text-accent uppercase tracking-widest mb-4">&gt; PRODUCT</div>
+        <div class="space-y-2">
+          <a href="#features" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Features</a>
+          <a href="#how" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">How It Works</a>
+          <a href="#pricing" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Pricing</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Integrations</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Changelog</a>
+        </div>
+      </div>
+
+      <!-- Resources -->
+      <div>
+        <div class="font-tech text-xs text-cyan uppercase tracking-widest mb-4" style="text-shadow:0 0 8px rgba(0,212,255,0.4);">&gt; RESOURCES</div>
+        <div class="space-y-2">
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Documentation</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">API Reference</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Blog</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Student Guides</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Status Page</a>
+        </div>
+      </div>
+
+      <!-- Company -->
+      <div>
+        <div class="font-tech text-xs text-magenta uppercase tracking-widest mb-4" style="text-shadow:0 0 8px rgba(255,0,255,0.4);">&gt; COMPANY</div>
+        <div class="space-y-2">
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">About</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Careers</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Privacy Policy</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Terms of Service</a>
+          <a href="#" class="block font-tech text-xs text-muted_fg hover:text-fg transition-colors">Contact</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="cyber-divider mb-6"></div>
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="font-tech text-xs text-muted_fg">
+        © 2024 STUDILY, INC. // ALL SYSTEMS OPERATIONAL
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#" class="font-tech text-xs text-muted_fg hover:text-accent transition-colors">Twitter</a>
+        <a href="#" class="font-tech text-xs text-muted_fg hover:text-accent transition-colors">Discord</a>
+        <a href="#" class="font-tech text-xs text-muted_fg hover:text-accent transition-colors">GitHub</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('revealed');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Stagger children reveal with delay
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i % 4) * 0.08 + 's';
+  });
+
+  // Animate progress bars when visible
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.progress-fill').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0';
+          setTimeout(() => { bar.style.width = w; }, 100);
+        });
+        barObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.dash-card').forEach(el => barObserver.observe(el));
+
+  // Mobile menu close on link click
+  document.querySelectorAll('#mobile-menu a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
